@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shadow GitHub Uploader</string>
+    <string name="upload_channel_name">Uploads</string>
+    <string name="upload_channel_desc">Progress of GitHub uploads</string>
+</resources>

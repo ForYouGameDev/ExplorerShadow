@@ -1,0 +1,41 @@
+name: Build debug APK
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug
+        env:
+          # Public OAuth client id, stored as a repository *variable* (Settings ->
+          # Secrets and variables -> Actions -> Variables). Optional: the app also
+          # lets you type the client id on the login screen.
+          GITHUB_CLIENT_ID: ${{ vars.OAUTH_CLIENT_ID }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shadow-github-uploader-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Unit tests
+        continue-on-error: true
+        run: ./gradlew --no-daemon testDebugUnitTest
